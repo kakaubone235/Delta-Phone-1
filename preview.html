@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bachbadi Launcher</title>
+
+<style>
+
+body{
+background:#111;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:Arial;
+}
+
+#phone{
+
+width:340px;
+height:650px;
+background:black;
+border-radius:45px;
+padding:12px;
+box-shadow:0 0 40px black;
+display:flex;
+flex-direction:column;
+
+}
+
+#screen{
+
+flex:1;
+border-radius:30px;
+background:url("https://picsum.photos/400/700");
+background-size:cover;
+overflow:hidden;
+position:relative;
+color:white;
+
+}
+
+#homescreen{
+
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+padding:20px;
+text-align:center;
+
+}
+
+.app{
+
+background:rgba(255,255,255,0.2);
+padding:15px;
+border-radius:20px;
+cursor:pointer;
+transition:0.2s;
+
+}
+
+.app:hover{
+
+transform:scale(1.1);
+
+}
+
+#appscreen{
+
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.85);
+padding:15px;
+overflow:auto;
+display:none;
+
+}
+
+#navbar{
+
+display:flex;
+justify-content:space-around;
+margin-top:8px;
+
+}
+
+.navbtn{
+
+background:#222;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:15px;
+font-size:16px;
+
+}
+
+button{
+cursor:pointer;
+}
+
+input,textarea{
+
+width:95%;
+padding:8px;
+border-radius:10px;
+border:none;
+
+}
+
+.clickbtn{
+
+font-size:60px;
+border:none;
+background:none;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="phone">
+
+<div id="screen">
+
+<div id="homescreen">
+
+<div class="app" onclick="openApp('clicker')">🎮<br>Klicker</div>
+<div class="app" onclick="openApp('calc')">🧮<br>Rechner</div>
+<div class="app" onclick="openApp('notes')">📝<br>Notizen</div>
+<div class="app" onclick="openApp('help')">❓<br>Hilfe</div>
+<div class="app" onclick="openApp('search')">🔎<br>Suche</div>
+<div class="app" onclick="openApp('ai')">🤖<br>AI</div>
+
+</div>
+
+<div id="appscreen"></div>
+
+</div>
+
+<div id="navbar">
+
+<button class="navbtn" onclick="goBack()">←</button>
+<button class="navbtn" onclick="goHome()">Home</button>
+
+</div>
+
+</div>
+
+<script>
+
+let smiles=Number(localStorage.getItem("smiles"))||0
+let perClick=Number(localStorage.getItem("perClick"))||1
+let cost=Number(localStorage.getItem("cost"))||1000
+
+let memory=JSON.parse(localStorage.getItem("aiMemory"))||[]
+
+function openApp(name){
+
+let app=document.getElementById("appscreen")
+
+app.style.display="block"
+
+if(name=="clicker"){
+
+app.innerHTML=`
+
+<h2>Klicker Spiel</h2>
+
+<h3>😄 ${smiles}</h3>
+
+<button class="clickbtn" onclick="clickSmile()">😀</button>
+
+<p>Pro Klick: ${perClick}</p>
+
+<button onclick="buyUpgrade()">Upgrade ${cost}</button>
+
+`
+
+}
+
+if(name=="calc"){
+
+app.innerHTML=`
+
+<h2>Taschenrechner</h2>
+
+<input id="calcInput">
+
+<br><br>
+
+<button onclick="calculate()">=</button>
+
+<p id="result"></p>
+
+`
+
+}
+
+if(name=="notes"){
+
+let text=localStorage.getItem("notes")||""
+
+app.innerHTML=`
+
+<h2>Notizen</h2>
+
+<textarea id="notes" style="height:250px">${text}</textarea>
+
+<br><br>
+
+<button onclick="saveNotes()">Speichern</button>
+
+`
+
+}
+
+if(name=="help"){
+
+app.innerHTML=`
+
+<h2>Hilfe</h2>
+
+<p>Willkommen beim Bachbadi Phone</p>
+
+<p>Klicker = Smileys sammeln</p>
+
+<p>Rechner = Schul Rechner</p>
+
+<p>Suche Befehle:</p>
+
+<p>1 = Hintergrund ändern</p>
+
+<p>2 = Reset</p>
+
+<p>Du kannst auch eigenen Hintergrund hochladen.</p>
+
+`
+
+}
+
+if(name=="search"){
+
+app.innerHTML=`
+
+<h2>Suche</h2>
+
+<input id="searchInput">
+
+<button onclick="runCommand()">OK</button>
+
+<br><br>
+
+<input type="file" onchange="uploadBackground(event)">
+
+<p id="searchResult"></p>
+
+`
+
+}
+
+if(name=="ai"){
+
+app.innerHTML=`
+
+<h2>Bachbadi AI</h2>
+
+<input id="aiInput">
+
+<button onclick="talkAI()">Senden</button>
+
+<p id="aiChat"></p>
+
+`
+
+}
+
+}
+
+function goHome(){
+
+document.getElementById("appscreen").style.display="none"
+
+}
+
+function goBack(){
+
+goHome()
+
+}
+
+function clickSmile(){
+
+smiles+=perClick
+
+localStorage.setItem("smiles",smiles)
+
+openApp("clicker")
+
+}
+
+function buyUpgrade(){
+
+if(smiles>=cost){
+
+smiles-=cost
+perClick++
+cost+=1000
+
+localStorage.setItem("smiles",smiles)
+localStorage.setItem("perClick",perClick)
+localStorage.setItem("cost",cost)
+
+}
+
+openApp("clicker")
+
+}
+
+function calculate(){
+
+let input=document.getElementById("calcInput").value
+
+try{
+
+document.getElementById("result").innerText=eval(input)
+
+}catch{
+
+document.getElementById("result").innerText="Fehler"
+
+}
+
+}
+
+function saveNotes(){
+
+let text=document.getElementById("notes").value
+
+localStorage.setItem("notes",text)
+
+alert("Gespeichert")
+
+}
+
+function runCommand(){
+
+let cmd=document.getElementById("searchInput").value
+
+if(cmd=="1"){
+
+let r=Math.floor(Math.random()*1000)
+
+document.getElementById("screen").style.background=
+"url(https://picsum.photos/400/700?"+r+")"
+
+document.getElementById("searchResult").innerText="Hintergrund geändert"
+
+}
+
+if(cmd=="2"){
+
+localStorage.clear()
+
+location.reload()
+
+}
+
+}
+
+function uploadBackground(e){
+
+let file=e.target.files[0]
+
+let reader=new FileReader()
+
+reader.onload=function(){
+
+document.getElementById("screen").style.background=
+"url("+reader.result+")"
+
+}
+
+reader.readAsDataURL(file)
+
+}
+
+function talkAI(){
+
+let input=document.getElementById("aiInput").value
+
+memory.push(input)
+
+localStorage.setItem("aiMemory",JSON.stringify(memory))
+
+let reply="Ich merke mir: "+input
+
+if(memory.includes("ich bin cool")){
+
+reply="Ja du bist cool 😎"
+
+}
+
+document.getElementById("aiChat").innerText=reply
+
+}
+
+</script>
+
+</body>
+</html>
